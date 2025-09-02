@@ -1,0 +1,41 @@
+<div class="building">
+  <div *ngFor="let floor of floors" class="floor">
+    <div class="floor-number">F {{ floor }}</div>
+
+    <!-- External buttons -->
+    <div class="floor-buttons">
+      <button *ngIf="floor < totalFloors" [class.pending]="isFloorPending(floor, Direction.Up)"
+              (click)="callElevator(floor, Direction.Up)">↑</button>
+      <button *ngIf="floor > 1" [class.pending]="isFloorPending(floor, Direction.Down)"
+              (click)="callElevator(floor, Direction.Down)">↓</button>
+    </div>
+
+    <!-- Elevator tracks -->
+    <div class="elevators">
+      <div *ngFor="let elevator of elevators" class="elevator-track">
+        <!-- Show elevator only if it's on this floor -->
+        <div *ngIf="elevator.currentFloor === floor"
+             class="elevator"
+             [ngClass]="{
+               'idle': elevator.direction === Direction.Idle,
+               'moving-up': elevator.direction === Direction.Up,
+               'moving-down': elevator.direction === Direction.Down
+             }">
+          E{{ elevator.elevatorId }}
+
+          <!-- Internal buttons -->
+          <div class="internal-buttons">
+            <button *ngFor="let f of floors"
+                    [class.pending]="isInternalRequest(elevator, f)"
+                    (click)="pressInternalButton(elevator.elevatorId, f)">
+              {{ f }}
+            </button>
+          </div>
+        </div>
+
+        <!-- If elevator is not on this floor, keep empty space for track -->
+        <div *ngIf="elevator.currentFloor !== floor" class="elevator-placeholder"></div>
+      </div>
+    </div>
+  </div>
+</div>
